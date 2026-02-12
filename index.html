@@ -3,6 +3,7 @@
 <head>
 <title>Free Email Extractor Tool</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <style>
 body {
   font-family: Arial, sans-serif;
@@ -10,21 +11,25 @@ body {
   padding: 20px;
   text-align: center;
 }
+
 .container {
-  max-width: 700px;
+  max-width: 750px;
   margin: auto;
   background: white;
   padding: 25px;
-  border-radius: 10px;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
 }
+
 textarea {
   width: 100%;
-  height: 200px;
-  padding: 10px;
+  height: 220px;
+  padding: 12px;
   margin-top: 10px;
   resize: vertical;
+  font-size: 14px;
 }
+
 button {
   padding: 10px 20px;
   margin: 10px 5px;
@@ -32,21 +37,26 @@ button {
   background: #007bff;
   color: white;
   cursor: pointer;
-  border-radius: 5px;
+  border-radius: 6px;
   font-size: 14px;
+  transition: 0.2s;
 }
+
 button:hover {
   background: #0056b3;
 }
+
 .result {
   margin-top: 20px;
   background: #f1f1f1;
   padding: 15px;
   text-align: left;
-  max-height: 250px;
+  max-height: 300px;
   overflow-y: auto;
-  border-radius: 5px;
+  border-radius: 6px;
+  word-break: break-all;
 }
+
 .count {
   margin-top: 10px;
   font-weight: bold;
@@ -54,9 +64,74 @@ button:hover {
 }
 </style>
 </head>
+
 <body>
 
 <div class="container">
 <h2>Free Email Extractor Tool</h2>
 
-<
+<textarea id="inputText" placeholder="Paste your text here..."></textarea>
+
+<br>
+
+<button onclick="extractEmails()">Extract Emails</button>
+<button onclick="copyEmails()">Copy Emails</button>
+<button onclick="clearAll()">Clear</button>
+
+<div class="count" id="emailCount"></div>
+<div class="result" id="result"></div>
+</div>
+
+<script>
+function extractEmails() {
+    const text = document.getElementById("inputText").value.trim();
+
+    if (!text) {
+        alert("Please paste some text first.");
+        return;
+    }
+
+    // Stronger email regex
+    const emailRegex = /(?:[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@" +
+                       "|[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@)" +
+                       "(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}/g;
+
+    const matches = text.match(emailRegex);
+
+    if (matches && matches.length > 0) {
+        const uniqueEmails = [...new Set(matches.map(e => e.toLowerCase()))];
+        
+        document.getElementById("result").innerHTML =
+            uniqueEmails.map(email => `<div>${email}</div>`).join("");
+
+        document.getElementById("emailCount").innerText =
+            "Total Unique Emails Found: " + uniqueEmails.length;
+    } else {
+        document.getElementById("result").innerHTML = "No emails found.";
+        document.getElementById("emailCount").innerText = "";
+    }
+}
+
+function copyEmails() {
+    const resultDiv = document.getElementById("result");
+    const textToCopy = resultDiv.innerText.trim();
+
+    if (!textToCopy || textToCopy === "No emails found.") {
+        alert("No emails available to copy.");
+        return;
+    }
+
+    navigator.clipboard.writeText(textToCopy)
+        .then(() => alert("Emails copied successfully!"))
+        .catch(() => alert("Copy failed. Please copy manually."));
+}
+
+function clearAll() {
+    document.getElementById("inputText").value = "";
+    document.getElementById("result").innerHTML = "";
+    document.getElementById("emailCount").innerText = "";
+}
+</script>
+
+</body>
+</html>
